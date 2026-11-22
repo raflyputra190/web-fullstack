@@ -16,6 +16,11 @@ export class BukuController {
   findAll() {
     return this.bukuService.findAll();
   }
+  
+  @Get('stats')
+  getStats() {
+    return this.bukuService.getStats();
+  }
 
   @Get(':id')
   findOne(@Param('id') id: string) {

@@ -6,7 +6,6 @@ import Ringkasan from "./components/Ringkasan";
 import RekomendasiBuku from "./components/RekomendasiBuku";
 
 export default function App() {
-  // State utama untuk menyimpan array daftar buku
   const [listBuku, setListBuku] = useState([]);
 
   useEffect(() => {
@@ -16,7 +15,6 @@ export default function App() {
       .catch(err => console.error("Gagal narik data:", err));
   }, []);
 
-  // Fungsi untuk nambah buku baru ke dalam state
   const handleAddBuku = async (bukuBaru) => {
     try {
       const response = await fetch('http://localhost:3000/buku', {
@@ -25,13 +23,13 @@ export default function App() {
         body: JSON.stringify({
           judul: bukuBaru.judul,
           penulis: bukuBaru.penulis,
-          tahunRilis: Number(bukuBaru.tahunRilis) || 2024 // Sesuaikan kalau di form ada tahun rilis
+          tahunRilis: Number(bukuBaru.tahunRilis) || 2024
         })
       });
       
       if (response.ok) {
         const data = await response.json();
-        setListBuku([...listBuku, data]); // Tambahin buku dari database ke state
+        setListBuku([...listBuku, data]);
       } else {
         alert("Gagal nambahin buku, mungkin judulnya udah ada!");
       }
@@ -49,13 +47,28 @@ export default function App() {
       });
 
       if (response.ok) {
-        // Kalau server sukses update, baru kita ubah tampilan di layar (state)
         const updatedList = listBuku.map((buku) =>
           buku.id === id ? { ...buku, sudahDibaca: !currentStatus } : buku
         );
         setListBuku(updatedList);
       } else {
         alert("Gagal ngubah status buku di server!");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+    }
+  };
+
+  const handleDeleteBuku = async (id) => {
+    try {
+      const response = await fetch(`http://localhost:3000/buku/${id}`, {
+        method: 'DELETE',
+      });
+
+      if (response.ok) {
+        setListBuku(listBuku.filter((buku) => buku.id !== id));
+      } else {
+        alert("Gagal menghapus buku di server!");
       }
     } catch (error) {
       console.error("Error:", error);
@@ -73,7 +86,11 @@ export default function App() {
             <RekomendasiBuku/>
           </div>
           <div className="col-md-8">
-            <DaftarBuku listBuku={listBuku} onToggleStatus={handleToggleStatus} />
+            <DaftarBuku
+              listBuku={listBuku}
+              onToggleStatus={handleToggleStatus}
+              onDeleteBuku={handleDeleteBuku}
+            />
           </div>
         </div>
       </div>

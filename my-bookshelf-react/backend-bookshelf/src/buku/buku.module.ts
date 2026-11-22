@@ -1,9 +1,10 @@
 import { Module } from '@nestjs/common';
 import { BukuService } from './buku.service';
 import { BukuController } from './buku.controller';
+import { PrismaService } from '../prisma.service';
 
 @Module({
   controllers: [BukuController],
-  providers: [BukuService],
+  providers: [BukuService, PrismaService],
 })
 export class BukuModule {}

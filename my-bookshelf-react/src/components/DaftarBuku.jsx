@@ -1,6 +1,6 @@
 import CardBuku from "./CardBuku";
 
-export default function DaftarBuku({ listBuku, onToggleStatus }) { 
+export default function DaftarBuku({ listBuku, onToggleStatus, onDeleteBuku }) { 
   return (
     <div className="mb-4">
       <h4 className="mb-3 border-bottom pb-2">Daftar Bacaan</h4>
@@ -13,7 +13,8 @@ export default function DaftarBuku({ listBuku, onToggleStatus }) {
           <CardBuku 
             key={buku.id} 
             buku={buku} 
-            onToggleStatus={onToggleStatus} 
+            onToggleStatus={onToggleStatus}
+            onDeleteBuku={onDeleteBuku}
           />
         ))
       )}

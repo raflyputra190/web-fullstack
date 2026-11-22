@@ -1,48 +1,66 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateBukuDto } from './dto/create-buku.dto';
 import { UpdateBukuDto } from './dto/update-buku.dto';
-import { Buku } from './entities/buku.entity';
+import { PrismaService } from '../prisma.service';
 
 @Injectable()
 export class BukuService {
-  private bukuList: Buku[] = []; 
+  constructor(private prisma: PrismaService) {}
 
-  create(createBukuDto: CreateBukuDto) {
-    const isDuplicate = this.bukuList.some(b => b.judul.toLowerCase() === createBukuDto.judul.toLowerCase());
-    if (isDuplicate) {
-      throw new ConflictException('Buku dengan judul ini sudah ada di rak!');
-    }
-
-    const newBuku: Buku = {
-      id: Date.now().toString(),
-      ...createBukuDto,
-      sudahDibaca: createBukuDto.sudahDibaca ?? false,
-    };
-    this.bukuList.push(newBuku);
-    return newBuku;
+  async create(createBukuDto: CreateBukuDto) {
+    return this.prisma.buku.create({
+      data: {
+        judul: createBukuDto.judul,
+        penulis: createBukuDto.penulis,
+        sudahDibaca: createBukuDto.sudahDibaca ?? false,
+      },
+    });
   }
 
-  findAll() {
-    return this.bukuList;
+  async findAll() {
+    return this.prisma.buku.findMany({
+      orderBy: { id: 'asc' },
+    });
   }
 
-  findOne(id: string) {
-    const buku = this.bukuList.find(b => b.id === id);
+  async findOne(id: string) {
+    const buku = await this.prisma.buku.findUnique({
+      where: { id: Number(id) },
+    });
     if (!buku) {
-      throw new NotFoundException(`Buku dengan ID ${id} tidak ditemukan!`);
+      throw new NotFoundException(`Buku dengan ID ${id} tidak ditemukan`);
     }
     return buku;
   }
 
-  update(id: string, updateBukuDto: UpdateBukuDto) {
-    const buku = this.findOne(id); 
-    Object.assign(buku, updateBukuDto);
-    return buku;
+  async update(id: string, updateBukuDto: UpdateBukuDto) {
+    await this.findOne(id);
+    return this.prisma.buku.update({
+      where: { id: Number(id) },
+      data: updateBukuDto,
+    });
   }
 
-  remove(id: string) {
-    this.findOne(id); 
-    this.bukuList = this.bukuList.filter(b => b.id !== id);
-    return { message: 'Buku berhasil dihapus' };
+  async remove(id: string) {
+    await this.findOne(id);
+    return this.prisma.buku.delete({
+      where: { id: Number(id) },
+    });
+  }
+
+  async getStats() {
+    const total = await this.prisma.buku.count();
+    const sudahDibaca = await this.prisma.buku.count({
+      where: { sudahDibaca: true },
+    });
+    const belumDibaca = await this.prisma.buku.count({
+      where: { sudahDibaca: false },
+    });
+
+    return {
+      total,
+      sudahDibaca,
+      belumDibaca,
+    };
   }
 }
