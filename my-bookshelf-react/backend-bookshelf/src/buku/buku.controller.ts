@@ -1,12 +1,16 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+
 import { BukuService } from './buku.service';
 import { CreateBukuDto } from './dto/create-buku.dto';
 import { UpdateBukuDto } from './dto/update-buku.dto';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';  
 
 @Controller('buku')
+@UseGuards(JwtAuthGuard)
 export class BukuController {
   constructor(private readonly bukuService: BukuService) {}
 
+  
   @Post()
   create(@Body() createBukuDto: CreateBukuDto) {
     return this.bukuService.create(createBukuDto);
